@@ -7,12 +7,6 @@ pipeline {
 
     stages {
 
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Build Docker Image') {
             steps {
                 sh 'docker build -t secure-devops-app:${BUILD_NUMBER} application'
@@ -31,17 +25,13 @@ pipeline {
             }
         }
 
-        stage('Deploy Application') {
+        stage('Deploy using Ansible') {
             steps {
                 sh '''
-                    docker stop secure-devops-container || true
-                    docker rm secure-devops-container || true
-
-                    docker run -d \
-                    --name secure-devops-container \
-                    --restart unless-stopped \
-                    -p 5000:5000 \
-                    secure-devops-app:${BUILD_NUMBER}
+                    ansible-playbook \
+                    -i /home/project/Secure-DevOps-Project/ansible/inventory.ini \
+                    /home/project/Secure-DevOps-Project/ansible/deploy.yml \
+                    -e "app_image=secure-devops-app:${BUILD_NUMBER}"
                 '''
             }
         }

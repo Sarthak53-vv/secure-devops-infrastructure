@@ -1,0 +1,21 @@
+
+
+---
+- name: Deploy Secure DevOps Application
+  hosts: app_servers
+
+  tasks:
+
+    - name: Stop existing application container
+      community.docker.docker_container:
+        name: secure-devops-container
+        state: absent
+
+    - name: Deploy application container
+      community.docker.docker_container:
+        name: secure-devops-container
+        image: "{{ app_image }}"
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "5000:5000"
